@@ -1,5 +1,5 @@
-load(":utils.bzl", "resolve_qemu_path", "resolve_target_path")
 load("@com_github_rules_qemu//accelerator:utils.bzl", "label_to_qemu_accel")
+load(":utils.bzl", "resolve_qemu_path", "resolve_target_path")
 
 def _qemu_system_impl(ctx):
     toolchain = ctx.toolchains["@com_github_rules_qemu//toolchain:toolchain_type"].info
