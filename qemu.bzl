@@ -17,10 +17,14 @@ def _qemu_system_impl(ctx):
     # Probably doing this wrong:
     image = resolve_target_path(ctx.attr.image.files.to_list()[0])
 
-    port_forwards = ",".join([
-        "hostfwd=tcp::{}-:{}".format(host, vm)
-        for (host, vm) in ctx.attr.port_forwards.items()
-    ])
+    port_forwards = ""
+    if ctx.attr.port_forwards:
+        port_forwards = ",".join([
+            "hostfwd=tcp::{}-:{}".format(host, vm)
+            for (host, vm) in ctx.attr.port_forwards.items()
+        ])
+    if port_forwards:
+        port_forwards = "-net user," + port_forwards
 
     ctx.actions.write(
         output = ctx.outputs.executable,
@@ -33,7 +37,7 @@ def _qemu_system_impl(ctx):
             chmod +w  $DIR/$IMAGE
             {command} -hda $DIR/$IMAGE \\
                 -machine accel={accelerator} \\
-                -net nic -net user,{port_forwards} \\
+                -net nic {port_forwards} \\
                 {display} -m {memory} \\
                 {extra_args}
             """.format(
