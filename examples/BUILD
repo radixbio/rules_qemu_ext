@@ -1,5 +1,5 @@
-load("@com_github_rules_qemu//:qemu.bzl", "qemu_system")
-load("@com_github_rules_qemu//toolchain:qemu_toolchain.bzl", "qemu_toolchain")
+load("@rules_qemu//:qemu.bzl", "qemu_system")
+# load("@rules_qemu//toolchain:qemu_toolchain.bzl", "qemu_toolchain")
 
 qemu_system(
     name = "ubuntu",

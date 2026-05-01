@@ -1,10 +1,10 @@
 load(
-    "@com_github_rules_qemu//:utils.bzl",
+    "@rules_qemu//:utils.bzl",
     "dedent",
     "label_to_qemu_arch",
     "resolve_target_path",
 )
-load("@com_github_rules_qemu//accelerator:utils.bzl", "qemu_to_label_accel")
+load("@rules_qemu//accelerator:utils.bzl", "qemu_to_label_accel")
 
 # =============================================================================
 
@@ -164,7 +164,7 @@ def _toolchain_configure_impl(repository_ctx):
 
     repository_ctx.template(
         "BUILD",
-        Label("@com_github_rules_qemu//toolchain:BUILD.tpl"),
+        Label("@rules_qemu//toolchain:BUILD.tpl"),
         {
             "%{SYSTEMS}": "\n".join([i["config"] for i in systems]),
             "%{SYSTEM_LIST}": ",".join(["\":{}\"".format(i["name"]) for i in systems]),
