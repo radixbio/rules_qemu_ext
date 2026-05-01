@@ -1,49 +1,72 @@
 # rules_qemu
 
-Bazel bindings for QEMU. Not hermetically sealed — you must provide your own QEMU installation on the host.
-
+This library provides Bazel bindings for QEMU. It is NOT hermetically sealed,
+you must therefore provide your own QEMU installation. It has many of the same
+limitations that the now deprecated `rules_docker` package contains. Finally, this library uses the older `WORKSPACE` file format, rather than the newer `MODULE` format.
+ 
 ## Installation
 
-### Prerequisites
+### Download
 
-Install QEMU via your system package manager or the [QEMU website](https://www.qemu.org/download/).
+First, download QEMU. This can be done by going to the QEMU webpage or using
+your system's package manager.
 
-### MODULE.bazel
+Then, in your workspace file, use `http_archive` to install the package, note that you will also need to install `skylib`. It is also important that you import it as the package name `@com_github_rules_packer`:
 
 ```python
-bazel_dep(name = "rules_qemu", version = "0.2.0")
+load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
-# Configure QEMU toolchain
-qemu_config_ext = use_extension("@rules_qemu//toolchain:qemu_toolchain_extension.bzl", "qemu_config_extension")
-qemu_config_ext.config(
+http_archive(
+    name = "bazel_skylib",
+    sha256 = "cd55a062e763b9349921f0f5db8c3933288dc8ba4f76dd9416aac68acee3cb94",
+    urls = [
+        "https://mirror.bazel.build/github.com/bazelbuild/bazel-skylib/releases/download/1.5.0/bazel-skylib-1.5.0.tar.gz",
+        "https://github.com/bazelbuild/bazel-skylib/releases/download/1.5.0/bazel-skylib-1.5.0.tar.gz",
+    ],
+)
+
+http_archive(name = "com_github_rules_packer", ...TODO...)
+```
+
+### Configuration
+
+The toolchain needs to know the types of qemu architectures you plan on running
+ahead of time. Use systems in the `@platforms//cpu` repository to specify the
+desired systems.
+
+```python
+load("@com_github_rules_qemu//toolchain:qemu_toolchain.bzl", qemu_toolchain_configure = "toolchain_configure")
+
+qemu_toolchain_configure(
     name = "qemu_config",
     required_systems = [
         "@platforms//cpu:x86_64",
         "@platforms//cpu:aarch64",
     ],
 )
-use_repo(qemu_config_ext, "qemu_config")
 
-# Register QEMU toolchains
 register_toolchains(
-    "@rules_qemu//toolchain:default_windows_toolchain",
-    "@rules_qemu//toolchain:default_osx_toolchain",
-    "@rules_qemu//toolchain:default_linux_toolchain",
+    "@com_github_rules_qemu//toolchain:default_windows_toolchain",
+    "@com_github_rules_qemu//toolchain:default_osx_toolchain",
+    "@com_github_rules_qemu//toolchain:default_linux_toolchain",
 )
-
-# Optional: load example VM images
-qemu_example_dependencies_ext = use_extension("@rules_qemu//:qemu_example_dependencies.bzl", "qemu_example_vms")
-use_repo(qemu_example_dependencies_ext, "ubuntu2404_x64")
 ```
 
 ## Usage
 
-### `qemu_system` rule
+This package can be used in a number of ways. The simplest way is the
+`qemu_system` rule that directly runs a system image. Note that this happens
+during run time NOT build time. Second, you can also invoke QEMU manually, or
+pass it to other tools manually, using `resolve_qemu_path`. Its important to
+also register a QEMU toolchain with any rule using this function.
 
-Run a system image at build time:
+### QEMU rules
+
+The easiest way to use `rules_qemu` is with the `qemu_system` rule. For example,
+to build an ubuntu image, you could put the following in your `BUILD` file:
 
 ```python
-load("@rules_qemu//:qemu.bzl", "qemu_system")
+load("@com_github_rules_qemu//:qemu.bzl", "qemu_system")
 
 qemu_system(
     name = "ubuntu",
@@ -52,38 +75,55 @@ qemu_system(
 )
 ```
 
-The image can be any `http_file` target pointing to an ISO, e.g.:
+where `@ubuntu2404_x64//file` refers to an ubuntu iso defined in your
+`WORKSPACE` file:
 
 ```python
-# In MODULE.bazel, via the example dependencies extension shown above,
-# or declared directly:
 http_file(
     name = "ubuntu2404_x64",
-    sha256 = "c3514bf0056180d09376462a7a1b4f213c1d6e8ea67fae5c25099c6fd3d8274b",
-    urls = ["https://releases.ubuntu.com/24.04/ubuntu-24.04.3-live-server-amd64.iso"],
+    sha256 = "8762f7e74e4d64d72fceb5f70682e6b069932deedb4949c6975d0f0fe0a91be3",
+    urls = ["https://releases.ubuntu.com/24.04/ubuntu-24.04-live-server-amd64.iso"],
 )
 ```
 
-### `resolve_qemu_path`
+### Tollchains and `resolve_qemu_path`
 
-For rules that need to invoke QEMU directly, register the toolchain and resolve the binary path:
+First, any rule using a QEMU toolchain should register a toolchain of the form
+`com_github_rules_qemu//toolchain:toolchain_type`. For example:
 
 ```python
-load("@rules_qemu//:utils.bzl", "resolve_qemu_path")
-
-def my_rule_impl(ctx):
-    qemu = resolve_qemu_path(
-        ctx.toolchains["@rules_qemu//toolchain:toolchain_type"].info,
-        "@platforms//cpu:x86_64",
-    )
+new_rule = rule(
+    toolchains = ["@com_github_rules_qemu//toolchain:toolchain_type"]
+    ...
+)
 ```
 
-Any rule using this must declare `toolchains = ["@rules_qemu//toolchain:toolchain_type"]`.
+Now that rules can get a fully resolved QEMU path using
+`resolve_qemu_path(qemu_toolchain, cpu_label)`. An example usage:
+
+```python
+load("@com_github_rules_qemu//utils.bzl", "resolve_qemu_path")
+
+def my_rule_impl(ctx):
+    ...
+    qemu = resolve_qemu_path(
+        ctx.toolchains["@com_github_rules_qemu//toolchain:toolchain_type"].info,
+        "@platforms//cpus:x86_64"
+    )
+    ...
+```
 
 ## Repository Structure
 
-- `example/` — example usage of `rules_qemu`
-- `accelerators/BUILD` — available hardware accelerators (kvm, tcg, etc.)
-- `qemu.bzl` — `qemu_system` rule
-- `toolchain/` — finds system QEMU and sets up the toolchain
-- `utils.bzl` — helpers; `resolve_qemu_path` is public API
+The following is a roadmap of the repository structure:
+
+* `example`: Show an example use of `rules_qemu`.
+* `WORKSPACE`: A complete workspace file for this directory. You will need to
+  copy (and possibly modify) it to your own `WORKSAPCE` file.
+* `accelerators/BUILD`: Where the possible hardware accelerators (e.g. kvm, tcg,
+  etc.) for qemu are.
+* `qemu.bzl`: The location of the `qemu_system` rules.
+* `toolchain`: A meta-repository that finds the system QEMU and sets up a
+  toolchain surrounding it.
+* `utils.bzl`: Helper utilities, mostly used internally, but `resolve_qemu_path`
+  is public.

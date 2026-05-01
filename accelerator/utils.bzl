@@ -1,14 +1,14 @@
 """Util Functions, used mostly for BUILD"""
 
 # NOTE these accelerators are listed in priority order
-_accelerators = ["kvm", "hvf", "nvmm", "xen", "whpx", "mshv", "tcg"]
+_accelerators = ["kvm", "hvf", "nvmm", "xen", "whpx", "tcg"]
 
 def qemu_to_label_accel(accel):
-    return Label("@rules_qemu//accelerator:{}".format(accel))
+    return Label("@com_github_rules_qemu//accelerator:{}".format(accel))
 
 def label_to_qemu_accel(accel):
     known = {
-        Label("@rules_qemu//accelerator:{}".format(k)): k
+        Label("@com_github_rules_qemu//accelerator:{}".format(k)): k
         for k in _accelerators
     }
 
