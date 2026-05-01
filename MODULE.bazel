@@ -1,6 +1,26 @@
-###############################################################################
-# Bazel now uses Bzlmod by default to manage external dependencies.
-# Please consider migrating your external dependencies from WORKSPACE to MODULE.bazel.
-#
-# For more details, please check https://github.com/bazelbuild/bazel/issues/18958
-###############################################################################
+module(
+    name = "rules_qemu",
+    version = "0.2.0",
+)
+
+bazel_dep(name = "bazel_skylib", version = "1.8.2")
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "rules_license", version = "1.0.0")
+
+# Import repos from qemu extension (configured in root MODULE.bazel for monorepo builds)
+qemu_config_ext = use_extension("//toolchain:qemu_toolchain_extension.bzl", "qemu_config_extension")
+qemu_config_ext.config(
+    name = "qemu_config",
+    required_systems = ["@platforms//cpu:x86_64"],
+)
+
+use_repo(qemu_config_ext, "qemu_config")
+
+register_toolchains(
+    "//toolchain:default_windows_toolchain",
+    "//toolchain:default_osx_toolchain",
+    "//toolchain:default_linux_toolchain",
+)
+
+qemu_example_dependencies_ext = use_extension("//:qemu_example_dependencies.bzl", "qemu_example_vms")
+use_repo(qemu_example_dependencies_ext, "ubuntu2404_x64")

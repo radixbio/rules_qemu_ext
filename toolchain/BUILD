@@ -27,7 +27,7 @@ toolchain(
     #toolchain = ":default_toolchain_impl",
     toolchain = "@qemu_config//:toolchain",
     #toolchain_type = ":toolchain_type",
-    toolchain_type = "@com_github_rules_qemu//toolchain:toolchain_type",
+    toolchain_type = "//toolchain:toolchain_type",
 )
 
 toolchain(
@@ -38,7 +38,7 @@ toolchain(
     #toolchain = ":default_toolchain_impl",
     toolchain = "@qemu_config//:toolchain",
     #toolchain_type = ":toolchain_type",
-    toolchain_type = "@com_github_rules_qemu//toolchain:toolchain_type",
+    toolchain_type = "//toolchain:toolchain_type",
 )
 
 toolchain(
@@ -49,5 +49,5 @@ toolchain(
     #toolchain = ":default_toolchain_impl",
     toolchain = "@qemu_config//:toolchain",
     #toolchain_type = ":toolchain_type",
-    toolchain_type = "@com_github_rules_qemu//toolchain:toolchain_type",
+    toolchain_type = "//toolchain:toolchain_type",
 )

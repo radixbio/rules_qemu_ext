@@ -1,8 +1,8 @@
-load("@com_github_rules_qemu//accelerator:utils.bzl", "label_to_qemu_accel")
-load(":utils.bzl", "resolve_qemu_path", "resolve_target_path")
+load("@rules_qemu//accelerator:utils.bzl", "label_to_qemu_accel")
+load("@rules_qemu//:utils.bzl", "resolve_qemu_path", "resolve_target_path")
 
 def _qemu_system_impl(ctx):
-    toolchain = ctx.toolchains["@com_github_rules_qemu//toolchain:toolchain_type"].info
+    toolchain = ctx.toolchains["//toolchain:toolchain_type"].info
 
     qemu = resolve_qemu_path(toolchain, ctx.attr.platform_cpu)
 
@@ -57,7 +57,7 @@ def _qemu_system_impl(ctx):
 
 qemu_system = rule(
     implementation = _qemu_system_impl,
-    toolchains = ["@com_github_rules_qemu//toolchain:toolchain_type"],
+    toolchains = ["@rules_qemu//toolchain:toolchain_type"],
     executable = True,
     attrs = {
         "extra_qemu_args": attr.string(
