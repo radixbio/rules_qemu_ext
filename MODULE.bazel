@@ -3,8 +3,8 @@ module(
     version = "0.2.0",
 )
 
-bazel_dep(name = "bazel_skylib", version = "1.9.0")
-bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
+bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_license", version = "1.0.0")
 
 # Import repos from qemu extension (configured in root MODULE.bazel for monorepo builds)
