@@ -11,12 +11,11 @@ Install QEMU via your system package manager or the [QEMU website](https://www.q
 ### MODULE.bazel
 
 ```python
-bazel_dep(name = "rules_qemu", version = "0.2.0")
+bazel_dep(name = "rules_qemu", version = "0.2.1")
 archive_override(
     module_name = "rules_qemu",
-    integrity = "sha256-s5zdgEKE0mKVPWAdsvZblEy9d5QmXX8GJfY9+ZiWRhU=",
-    strip_prefix = "rules_qemu_ext-0.2.0",
-    urls = ["https://github.com/radixbio/rules_qemu_ext/archive/refs/tags/v0.2.0.tar.gz"],
+    strip_prefix = "rules_qemu_ext-0.2.1",
+    urls = ["https://github.com/radixbio/rules_qemu_ext/archive/refs/tags/v0.2.1.tar.gz"],
 )
 
 # Configure QEMU toolchain
